@@ -62,6 +62,24 @@ flutter run           # Android or iOS
 To point the app at your own deployment, change `siteUrl` in `app/lib/catalog.dart`. To use your own
 site key, create one at https://plan.tensorpass.app/sites and put it in `web/public/index.html`.
 
+## What testing on a real phone found
+
+I ran the app on a OnePlus Nord N200 and followed the whole sign in, with Chrome DevTools attached to the
+WebView over adb.
+
+1. **Sign in has to stay in the WebView.** In a WebView, AI Connect sends the page itself to the TensorPass or
+   OpenRouter sign in and expects the answer back on the site. An app that opens other sites in the system
+   browser (as this one first did) finishes the sign in in Chrome, which keeps its own cookies and storage, so
+   the app never learns about it. `chat_screen.dart` now keeps `plan.tensorpass.app` and `openrouter.ai` inside.
+2. **Flutter's WebView dropped the sign in on the way back.** `webview_flutter` turns multiple windows on, so
+   `window.open` returns a new window instead of the page's own. The SDK took that for a popup, the sign in
+   replaced the page, `pagehide` cancelled it, and the returned `code` was ignored. The page now answers the SDK's
+   `window.open` with its own window in an Android WebView (`web/public/index.html`), which sends the sign in
+   through the page, and I sent the fix upstream.
+3. Google sign in works inside the WebView here; Google did not block it.
+
+<img src="docs/signed-in.png" width="260" alt="Signed in with TensorPass inside the app">
+
 ## What I'd do next
 
 - A native chat UI in Dart that talks to the page's `AiConnect` client through a JavaScript channel,

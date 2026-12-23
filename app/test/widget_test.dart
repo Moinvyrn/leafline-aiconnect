@@ -16,7 +16,9 @@ void main() {
 
   test('only Leafline pages stay in the web view', () {
     expect(opensExternally(Uri.parse('$siteUrl/?app=1')), isFalse);
-    expect(opensExternally(Uri.parse('https://plan.tensorpass.app/signin')), isTrue);
+    expect(opensExternally(Uri.parse('https://plan.tensorpass.app/signin')), isFalse);
+    expect(opensExternally(Uri.parse('https://openrouter.ai/auth?callback_url=x')), isFalse);
+    expect(opensExternally(Uri.parse('https://tensorpass.app/wallet')), isTrue);
     expect(opensExternally(Uri.parse('intent://open#Intent;package=app.tensorpass.aiwallet;end')), isTrue);
     expect(opensExternally(Uri.parse('about:blank')), isFalse);
   });

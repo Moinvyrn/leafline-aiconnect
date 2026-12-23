@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'catalog.dart';
 
@@ -14,11 +16,22 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-/// Links the chat may open that belong outside the web view: anything off Leafline's own site,
-/// plus non-web schemes such as intent:// (TensorPass app hand over on Android) or market://.
+/// Sign in pages that must stay inside the web view. In a WebView the SDK cannot open a popup, so it sends
+/// the page itself to the sign in and expects the answer back on Leafline's own address
+/// (aiconnect packages/core/src/webAccounts/signInWindow.ts). Opening these in the system browser would
+/// finish the sign in there and never return to the app.
+const signInHosts = {'plan.tensorpass.app', 'openrouter.ai'};
+
+/// Links the chat may open that belong outside the web view: anything off Leafline's own site and its sign
+/// ins, plus non-web schemes such as intent:// (TensorPass app hand over on Android) or market://.
+/// `--dart-define=KEEP_ALL_IN_WEBVIEW=true` keeps every page in the web view, the way a host app with no link
+/// handling behaves. Used to reproduce what AI Connect's sign ins do in such apps.
+const keepAllInWebView = bool.fromEnvironment('KEEP_ALL_IN_WEBVIEW');
+
 bool opensExternally(Uri uri) {
+  if (keepAllInWebView && (uri.scheme == 'https' || uri.scheme == 'http')) return false;
   if (uri.scheme != 'https' && uri.scheme != 'http') return uri.scheme != 'about' && uri.scheme != 'data';
-  return uri.host != Uri.parse(siteUrl).host;
+  return uri.host != Uri.parse(siteUrl).host && !signInHosts.contains(uri.host);
 }
 
 class _ChatScreenState extends State<ChatScreen> {
@@ -29,6 +42,10 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    // Debug builds let Chrome's DevTools (chrome://inspect) attach to the chat page.
+    if (kDebugMode && defaultTargetPlatform == TargetPlatform.android) {
+      AndroidWebViewController.enableDebugging(true);
+    }
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(NavigationDelegate(

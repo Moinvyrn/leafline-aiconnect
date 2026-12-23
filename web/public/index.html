@@ -10,6 +10,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Leafline plant assistant</title>
     <meta name="description" content="Ask Leafline's AI which plants and seeds suit your home and climate." />
+    <script>
+      // Flutter's WebView turns multiple windows on and loads a new window's address in the page itself, so
+      // window.open hands AI Connect a window that is not the page's own: the SDK then treats the sign in as a
+      // popup, the page leaves for it, and the code that comes back is dropped. Answering with the page's own
+      // window, as a single-window WebView does, sends the sign in through the page (aiconnect #438/#439).
+      if (/;\s*wv\)/.test(navigator.userAgent)) {
+        const open = window.open.bind(window);
+        window.open = (url, name, features) => (name === 'aiconnect-sign-in' ? window : open(url, name, features));
+      }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
       data-site-key="tpk_zfI03HSpAba1H22cfHIG4AeI" defer></script>
     <style>
