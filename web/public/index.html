@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  Leafline's AI chat. One script tag defines <aiconnect-chat>; the chat reads the shop's tools from /api/mcp and
+  answers on the visitor's own AI account (AI Wallet, a TensorPass or OpenRouter sign in, or 3 free answers a day).
+  The Flutter app opens this page with ?app=1, which hides the page header so the chat fills the screen.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Leafline plant assistant</title>
+    <meta name="description" content="Ask Leafline's AI which plants and seeds suit your home and climate." />
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      data-site-key="tpk_zfI03HSpAba1H22cfHIG4AeI" defer></script>
+    <style>
+      body { margin: 0; background: var(--aic-ground); color: var(--aic-ink); font-family: system-ui, sans-serif; }
+      main { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
+      h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; }
+      p { margin: 0; color: var(--aic-muted); font-size: 17px; line-height: 1.5; }
+      a { color: inherit; }
+      aiconnect-chat { --aic-inline-height: 640px; }
+      body.app main { padding: 0; gap: 0; max-width: none; }
+      body.app header { display: none; }
+      body.app aiconnect-chat { --aic-inline-height: 100dvh; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>🌿 Leafline</h1>
+        <p>Ask which plants and seeds suit your home. The chat searches the shop's catalog through its MCP server
+          and answers on your own AI account. Source and the Flutter app:
+          <a href="https://github.com/Moinvyrn/leafline-aiconnect">github.com/Moinvyrn/leafline-aiconnect</a>.</p>
+      </header>
+      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Leafline assistant" credit
+        system="You are Leafline's plant shop assistant. Always search the catalog with the tools before recommending, recommend only items it returns, and give prices in PKR. Keep answers short. Answer in the visitor's language."
+        suggestions='["Low light plants for my flat", "Pet safe plants under 1500 PKR", "Seeds that survive a Lahore summer"]'
+        tool-labels='{"search_plants": "Searching the catalog", "get_plant": "Reading care notes"}'></aiconnect-chat>
+    </main>
+    <script>
+      if (new URLSearchParams(location.search).has('app')) document.body.classList.add('app');
+    </script>
+  </body>
+</html>

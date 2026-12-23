@@ -1,0 +1,11 @@
+{
+  "name": "leafline-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Leafline's chat page and MCP server for AI Connect.",
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}
